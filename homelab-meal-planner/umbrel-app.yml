@@ -1,0 +1,35 @@
+manifestVersion: 2.0
+id: homelab-meal-planner
+storage:
+  dataRoot: data
+folderAccess:
+  - id: vault
+    name: Obsidian vault
+    note: Choose the synced vault folder, the one that contains wiki/Food and Cooking. Never choose a backup snapshot.
+    mounts:
+      - service: web
+        targetPath: /vault
+        readOnly: false
+category: files
+name: Meal Planner
+version: "1.0.0"
+tagline: Plan a week of meals from your Obsidian recipes
+description: >-
+  Plans a week of meals from recipe notes in an Obsidian vault, with shopping and prep lists, printable recipe cards and a food log.
+
+
+  After installing, open the app's settings and choose your vault folder.
+releaseNotes: ""
+developer: sandro-homelab
+website: https://github.com/sandro-homelab/umbrel-apps
+dependencies: []
+repo: https://github.com/sandro-homelab/umbrel-apps
+support: https://github.com/sandro-homelab/umbrel-apps/issues
+port: 8767
+icon: https://raw.githubusercontent.com/sandro-homelab/umbrel-apps/main/homelab-meal-planner/icon.svg
+gallery: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: sandro-homelab
+submission: https://github.com/sandro-homelab/umbrel-apps
