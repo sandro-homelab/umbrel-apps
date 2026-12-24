@@ -13,7 +13,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Build
         run: |
           IMAGE="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/project-focus:$VERSION"
@@ -23,11 +23,11 @@ jobs:
         run: |
           mkdir -p /tmp/vault/wiki/Projects /tmp/vault/_System
           sudo chown -R 1000:1000 /tmp/vault
-          docker run -d --name t -e TZ=America/Los_Angeles -v /tmp/vault:/vault -p 8765:8765 "$IMAGE"
+          docker run -d --name pftest -e TZ=America/Los_Angeles -v /tmp/vault:/vault -p 8765:8765 "$IMAGE"
           sleep 3
           curl -fsS http://127.0.0.1:8765/healthz | grep '"vault": true'
           curl -fsS http://127.0.0.1:8765/api/state
-          docker exec t python3 -c "import time; assert time.localtime().tm_zone in ('PST','PDT')"
+          docker exec pftest python3 -c "import time; assert time.localtime().tm_zone in ('PST','PDT')"
       - name: Push
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
