@@ -7,7 +7,7 @@ services:
       APP_PORT: 8765
 
   web:
-    image: ghcr.io/sandro-homelab/project-focus:1.0.0
+    image: ghcr.io/sandro-homelab/project-focus:1.0.0@sha256:5fd7f11957d56b2a63963ae4faf38706b4f6469216e98a23355a4c3b2dbc58da
     user: "1000:1000"
     init: true
     restart: on-failure
