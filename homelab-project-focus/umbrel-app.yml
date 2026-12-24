@@ -1,0 +1,35 @@
+manifestVersion: 2.0
+id: homelab-project-focus
+storage:
+  dataRoot: data
+folderAccess:
+  - id: vault
+    name: Obsidian vault
+    note: Choose the synced vault folder, the one that contains wiki/Projects. Never choose a backup snapshot.
+    mounts:
+      - service: web
+        targetPath: /vault
+        readOnly: false
+category: files
+name: Project Focus
+version: "1.0.0"
+tagline: One project at a time, from your Obsidian notes
+description: >-
+  Shows one project at a time and updates the project notes in an Obsidian vault.
+
+
+  After installing, open the app's settings and choose your vault folder.
+releaseNotes: ""
+developer: sandro-homelab
+website: https://github.com/sandro-homelab/umbrel-apps
+dependencies: []
+repo: https://github.com/sandro-homelab/umbrel-apps
+support: https://github.com/sandro-homelab/umbrel-apps/issues
+port: 8766
+icon: https://raw.githubusercontent.com/sandro-homelab/umbrel-apps/main/homelab-project-focus/icon.svg
+gallery: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: sandro-homelab
+submission: https://github.com/sandro-homelab/umbrel-apps

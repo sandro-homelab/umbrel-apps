@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Focus</title>
+<style>
+:root{color-scheme:light;--paper:#faf9f5;--surface:#fff;--ink:#192f2c;--sub:#536560;--line:#d7ded9;--edge:#7c8d88;--tint:#e4efe8;--pine:#145b4e;--on:#fff;--ring:#1266b3;--warn:#80460b;--amber:#fff0d6;--error:#a32b28}
+@media(prefers-color-scheme:dark){
+ :root{color-scheme:dark;--paper:#121b1b;--surface:#1b2828;--ink:#f0f5ed;--sub:#b5c7c1;--line:#3b4c48;--edge:#809b93;--tint:#203b35;--pine:#97e1c4;--on:#102d26;--ring:#90c9ff;--warn:#ffcf82;--amber:#412e1c;--error:#ffaaa1}
+ .land{opacity:.58}
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:auto;background:var(--paper);color:var(--ink);font:1rem/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;overflow-wrap:anywhere}
+header,nav,.row,.brand,button,summary,.meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{max-width:1040px;margin:auto;padding:18px 24px;justify-content:space-between;border-bottom:1px solid var(--line)}
+.brand{font-size:1.12rem;font-weight:680;letter-spacing:-.035em}
+main{max-width:800px;padding:42px 24px 90px;margin:auto}
+h1{font-size:clamp(1.45rem,3vw,1.85rem);line-height:1.2;letter-spacing:-.035em;margin:8px 0 24px}
+h2{line-height:1.2;margin:0 0 16px;letter-spacing:-.02em}
+p{margin:8px 0 16px}
+.meta,.muted,small{color:var(--sub);font-size:.91rem}
+.meta{font-weight:550;gap:14px}
+.lane{display:inline-flex;gap:7px;align-items:center;color:var(--pine)}
+.lane:before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+button,input,select{font:inherit;color:inherit;border:1px solid var(--edge);background:var(--surface);padding:9px 14px;border-radius:10px;min-height:44px;max-width:100%}
+button,summary{cursor:pointer;font-weight:600;font-size:.94rem}
+button{justify-content:center;gap:7px;line-height:1.35;background:transparent;color:var(--pine)}
+button:hover,summary:hover{background:var(--tint)}
+button.plain{border-color:transparent;padding-inline:9px}
+button.primary,button.primary:hover{background:var(--pine);color:var(--on);border-color:transparent;padding-inline:19px}
+button.primary:hover{filter:brightness(1.1)}
+:focus-visible{outline:3px solid var(--ring);outline-offset:3px}
+input{width:100%;font-size:1rem}
+input::placeholder{color:var(--sub);opacity:1}
+.row input{flex:1 1 145px}
+label{display:block;font-weight:600;margin:14px 0 7px}
+.hero{position:relative;isolation:isolate;overflow:hidden;background:var(--tint);padding:30px 32px;border-radius:21px}
+.land{position:absolute;right:0;bottom:0;width:39%;z-index:-1;pointer-events:none}
+.kicker{color:var(--pine);font-size:.76rem;letter-spacing:.13em;text-transform:uppercase;font-weight:750}
+#step{font:normal clamp(1.9rem,4vw,2.5rem)/1.16 Georgia,"Times New Roman",serif;letter-spacing:-.025em;max-width:72%;margin:12px 0 24px;text-wrap:pretty}
+.hero .row{max-width:75%}
+.hero .plain{background:var(--tint)}
+.plain:hover{text-decoration:underline;text-underline-offset:4px}
+.quick{margin:24px 0 28px}
+.quick label{font-size:1rem}
+.quick input{min-height:48px}
+.quick button{min-height:48px}
+details{border-top:1px solid var(--line);padding:2px 0}
+details:last-child{border-bottom:1px solid var(--line)}
+summary{list-style:none;padding:14px 4px;font-size:1rem;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"";width:7px;height:7px;border:solid var(--sub);border-width:0 1.8px 1.8px 0;transform:rotate(45deg);margin:0 7px 4px auto}
+details[open]>summary:after{transform:rotate(225deg);margin-bottom:-4px}
+summary small{font-weight:450}
+.panel{padding:0 4px 18px}
+ul{padding:0;margin:0;list-style:none}
+li{padding:11px 0}
+li+li{border-top:1px solid var(--line)}
+.task span{flex:1 1 230px}
+.task button{padding:7px 10px}
+.wait{padding:10px 16px;margin-bottom:16px;border-radius:12px;background:var(--amber);color:var(--warn);justify-content:space-between}
+.wait button{color:inherit}
+.choice{width:100%;display:block;text-align:left;background:var(--surface);border-color:var(--line);padding:16px 18px;margin:10px 0;color:var(--ink);font-size:1.06rem}
+.choice small{display:block;margin-top:5px;font-weight:400}
+dialog{width:min(490px,94vw);border:1px solid var(--line);color:var(--ink);background:var(--paper);padding:26px;border-radius:18px;max-height:88dvh}
+dialog::backdrop{background:#0a211f75}
+dialog .row{margin-top:22px}
+dialog .pickerActions{margin-bottom:20px;gap:14px}
+body:has(dialog[open]) .hero .primary{background:transparent;color:var(--pine);border-color:var(--edge)}
+#notice:not(:empty){position:fixed;bottom:18px;left:50%;transform:translateX(-50%);width:max-content;max-width:92%;border-radius:12px;padding:11px 18px;background:var(--ink);color:var(--paper);z-index:1}
+[role=alert]{color:var(--error);font-weight:550}
+#problem:not(:empty){position:sticky;top:0;z-index:2;background:var(--surface);padding:14px;text-align:center;border-bottom:2px solid}
+a{color:var(--pine)}
+svg{flex:none}
+@media(max-width:620px){
+ header{padding:12px 16px;gap:5px}nav{gap:2px}nav button{font-size:.88rem;padding:8px}
+ .brand{gap:6px;font-size:1rem}.brand svg{width:24px}
+ main{padding:26px 16px 80px}.hero{padding:22px 20px}#step,.hero .row{max-width:100%}
+ .land{width:132px;opacity:.22}.hero .row{gap:5px}.hero button{font-size:.9rem}
+ .task span{flex-basis:100%}.quick{margin:20px 0}
+ summary{gap:9px}.panel{padding-inline:2px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto;transition:none;animation:none}}
+#keys{width:21px;height:21px;min-height:0;accent-color:var(--pine)}
+.undo{font-size:.9rem;color:var(--sub);margin-top:6px}
+.undo span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#manage li .row{gap:2px;margin-top:4px}
+#manage li button{padding-inline:7px;font-size:.88rem}
+#manage li button:last-child{color:var(--error)}
+#manage h3{font-size:1rem;margin:10px 0}
+#manage .panel{padding-bottom:0}
+#shortcuts li{padding:5px 0}
+#step .stepText{display:block;min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;letter-spacing:inherit;overflow-wrap:anywhere;cursor:text;border-radius:4px}
+#step .stepText:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.12em}
+#editCurrent{display:block;width:100%;padding:12px;font:inherit;font-size:1.06rem;line-height:1.45;resize:vertical;color:var(--ink);background:var(--surface);border:1px solid var(--edge);border-radius:10px}
+#editCurrent:focus-visible{outline:3px solid var(--ring);outline-offset:3px}
+@media(max-width:620px){.hero .row:has(button:nth-child(3)) .primary{flex-basis:100%}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="var(--pine)"/><circle cx="17" cy="12" r="5" fill="#edbd72"/><path d="M4 18Q10 14 16 18T28 18M7 23Q13 20 18 23T25 23" fill="none" stroke="var(--on)" stroke-width="1.8" stroke-linecap="round"/></svg>Project Focus</div>
+ <nav><button class="plain" id="new" title="Create a project in Someday">+ New</button><button id="switch" title="Choose another project">Switch project</button></nav>
+</header>
+<div role="alert" id="problem"></div>
+<main id="main">Loading…</main>
+<div role="status" id="notice"></div>
+<dialog id="modal" aria-labelledby="heading"><section id="content"></section><div role="alert" id="warning"></div></dialog>
+<template id="scene">
+<svg class="land" viewBox="0 0 300 200" aria-hidden="true">
+ <defs><linearGradient id="fade"><stop stop-color="var(--tint)"/><stop offset=".78" stop-color="var(--tint)" stop-opacity="0"/></linearGradient></defs>
+ <circle cx="211" cy="73" r="32" fill="#eabe7a"/>
+ <path fill="#c4dace" d="M0 142Q70 134 135 99T220 95Q260 101 300 69V200H0Z"/>
+ <path fill="#97bdb0" d="M0 157Q72 87 163 125T300 98V200H0Z"/>
+ <path fill="#689b8c" d="M0 163Q103 177 179 136T300 113V200H0Z"/>
+ <path fill="#397669" d="M0 175Q90 130 187 163T300 150V200H0Z"/>
+ <path fill="#20594e" d="M88 200Q151 188 216 175T300 136V200Z"/>
+ <path d="M139 57q6-2 10 4 2-7 9-8m-38 15q4-1 7 3 2-5 6-5" fill="none" stroke="var(--pine)" stroke-width="2" stroke-linecap="round"/>
+ <path fill="url(#fade)" d="M0 0H300V200H0Z"/>
+</svg>
+</template>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), main=$('main'), modal=$('modal');
+let state, project, busy=false, timer, lastFinish=0;
+const drafts=new Map();
+function node(tag,attrs={},...children){
+ const n=document.createElement(tag);
+ for(const [k,v] of Object.entries(attrs)) n.setAttribute(k,v);
+ n.append(...children.flat());
+ return n;
+}
+function button(label,title,fn,style=''){
+ const b=node('button',{type:'button',title,class:style},label);
+ b.onclick=()=>{if(!busy)fn()};
+ return b;
+}
+const row=(...items)=>node('div',{class:'row'},...items);
+const hint=t=>node('p',{class:'muted'},t);
+const cap=s=>s?s[0].toUpperCase()+s.slice(1):'';
+const date=s=>s.replace(/^(\d{4})-(\d\d)-(\d\d)$/,'$2-$3-$1');
+const field=(id,title,placeholder='',type='text')=>node('input',{id,type,title,placeholder,autocomplete:'off'});
+const label=(id,text)=>node('label',{for:id},text);
+const list=items=>node('ul',{},items.map(x=>node('li',{},x)));
+function section(id,name,info,...items){
+ const d=node('details',{id},node('summary',{id:id+'Label'},name,node('small',{},info)),node('div',{class:'panel'},items));
+ return d;
+}
+function tell(text){
+ clearTimeout(timer);$('notice').textContent=text;
+ timer=setTimeout(()=>$('notice').textContent='',3200);
+}
+function error(text){$(modal.open?'warning':'problem').textContent=text}
+async function api(route,body){
+ const res=await fetch('/api/'+route,body?{method:'POST',headers:{'Content-Type':'application/json','X-Project-Focus':'1'},body:JSON.stringify(body)}:{cache:'no-store'});
+ const data=await res.json();
+ if(!res.ok)throw Error(data.error||'Request failed');
+ return data;
+}
+const read=name=>api('project?name='+encodeURIComponent(name));
+let wrote=false;
+async function post(route,body){
+ const data=await api(route,body);wrote=true;return data;
+}
+async function run(fn){
+ if(busy)return;
+ busy=true;wrote=false;error('');$('problem').textContent='';
+ document.body.setAttribute('aria-busy','true');
+ try{await fn()}
+ catch(e){
+  if(wrote){
+   modal.close();
+   main.replaceChildren(hint('A change was saved. Reload to check it before continuing.'),button('Reload','Read the saved notes again',()=>run(()=>load())));
+  }
+  error(wrote?'Could not refresh. '+e.message:e instanceof TypeError?'Check the local server and reload to verify your last change.':e.message);
+ }finally{busy=false;document.body.removeAttribute('aria-busy')}
+}
+modal.onclose=()=>{if(!modal.open)$('warning').textContent=''};
+modal.oncancel=e=>{if(busy)e.preventDefault()};
+function popup(title,items,focus){
+ $('warning').textContent='';
+ $('content').replaceChildren(node('h2',{id:'heading'},title),...items);
+ modal.showModal();focus.focus();
+}
+const cancel=()=>button('Cancel','Return without saving',()=>modal.close(),'plain');
+function form(text,title,fn,...items){
+ const submit=node('button',{type:'submit',title},text);
+ const f=node('form',{},...items,submit);
+ f.onsubmit=e=>{e.preventDefault();if(!busy)fn()};
+ return f;
+}
+function line(id,name,placeholder,action,title,save,type='text'){
+ const input=field(id,title,placeholder,type);
+ if(type==='text')input.required=true;
+ input.value=drafts.get(project.name)?.[id]??(type==='date'?project.due:'');
+ const f=form(action,title,()=>{
+  const v=input.value.trim();
+  if(v||type==='date')save(v);
+  else input.focus();
+ },input);
+ f.className='row';
+ return node('div',{},label(id,name),f);
+}
+function remember(){
+ if(!project)return;
+ const data={};
+ for(const i of main.querySelectorAll('input')){
+  if(i.id==='due'?i.value!==project.due:i.value)data[i.id]=i.value;
+ }
+ drafts.set(project.name,data);
+}
+async function load(focus=false){
+ const s=await api('state');
+ const p=s.projects.find(x=>x.name===s.current&&x.lane!=='done');
+ const full=p?await read(p.name):null;
+ state=s;project=full;modal.close();
+ $('switch').textContent=project?'Switch project':'All projects';
+ $('switch').title=project?'Pick another project or return to this one':'Browse all open projects by group';
+ if(project)render();else main.replaceChildren(node('h1',{tabindex:'-1'},'What are you working on?'),choices(false));
+ if(focus){window.scrollTo(0,0);main.querySelector('h1').focus()}
+}
+function choices(all){
+ const box=node('div');
+ for(const lane of ['now','next','waiting','someday']){
+  const group=state.projects.filter(x=>x.lane===lane);
+  if(!group.length){
+   if(lane==='now')box.append(hint('Nothing in Now. Choose another group or start a new project.'));
+   continue;
+  }
+  const cards=group.map(p=>{
+   const activate=['someday','paused'].includes(p.status);
+   const b=button(p.name,(activate?'Activate and open ':'Open ')+p.name,()=>choose(p),'choice');
+   b.append(node('small',{},p.waiting_on?'Waiting on '+p.waiting_on:p.next_action||'No current step'));
+   return b;
+  });
+  if(lane==='now')box.append(node('div',{class:'kicker'},'Now'),...cards);
+  else{
+   const d=section('group'+lane,cap(lane),String(group.length),...cards);
+   if(all)d.open=true;
+   box.append(d);
+  }
+ }
+ if(!all){
+  const more=node('details',{},node('summary',{},'Show more choices'));
+  for(const d of [...box.querySelectorAll('details')])more.append(d);
+  if(more.children.length>1)box.append(more);
+ }
+ return box;
+}
+function choose(p){
+ run(async()=>{
+  remember();
+  if(['someday','paused'].includes(p.status))await post('update',{name:p.name,set:{status:'active',focus:'now'},log:'Started working on it.'});
+  await post('focus',{name:p.name});await load(true);
+ });
+}
+$('switch').onclick=()=>run(async()=>{
+ state=await api('state');
+ const back=cancel(), box=choices(!project);
+ const more=button('All projects','Show all open projects by group',()=>{
+  box.replaceChildren(choices(true));more.remove();
+  (box.querySelector('button')||back).focus();
+ });
+ popup(project?'Switch project':'All projects',[node('div',{class:'row pickerActions'},back,project?more:''),box],back);
+ modal.scrollTop=0;
+});
+$('new').onclick=()=>{
+ if(busy)return;
+ const input=field('title','Name the new project');input.required=true;
+ const area=node('select',{id:'area',title:'Choose work or personal'},...['personal','work'].map(a=>node('option',{value:a},cap(a))));
+ const f=form('Add to Someday','Create this project without changing your focus',()=>run(async()=>{
+  if(!input.value.trim()){input.focus();return}
+  remember();
+  await post('new',{title:input.value.trim(),area:area.value});
+  await load();tell('Added to Someday.');
+ }),label('title','Project name'),input,label('area','Area'),area);
+ f.append(row(f.lastChild,cancel()));
+ popup('New project',[f],input);
+};
+// POST responses omit the checklist and log. Read the complete note after saving.
+function change(route,body,message,target,clear='',check=false){
+ run(async()=>{
+  const name=project.name;
+  if(check){
+   const fresh=await read(name);
+   if(fresh.task_version!==project.task_version||fresh.next_action!==project.next_action||fresh.lane==='done'||JSON.stringify(fresh.tasks_open)!==JSON.stringify(project.tasks_open)){
+    remember();await load(true);error('The note changed elsewhere. Check the current step and try again.');return;
+   }
+  }
+  if(route==='task')body.version=project.task_version;
+  await post(route,{name,...body});
+  const fresh=await read(name);
+  remember();
+  if(clear&&$(clear)?.value.trim()===(body.set?.due??body.log??body.text??body.set?.waiting_on))delete drafts.get(name)[clear];
+  const opened=[...main.querySelectorAll('details[open]')].map(d=>d.id);
+  project=fresh;modal.close();render();
+  for(const id of opened)if($(id))$(id).open=true;
+  $(target)?.focus();
+  tell(message);
+ });
+}
+function task(action,text){
+ if(action==='start'&&project.next_action&&!project.tasks_open.includes(project.next_action)){
+  const back=cancel();
+  popup('Switch steps?',[hint('The current step is outside the checklist. Starting this task replaces it.'),node('strong',{},text),
+   row(back,button('Start task','Replace the current step with this task',()=>change('task',{action,text},'Current step changed.','step','',true)))],back);
+  return;
+ }
+ const current=action==='complete'&&!text;
+ if(current){
+  if(Date.now()-lastFinish<750)return;
+  lastFinish=Date.now();
+ }
+ change('task',{action,text},current?'Step finished. Project stays open.':action==='add'?'Task added.':action==='start'?'Current step changed.':'Task finished.',action==='add'?'task':current||action==='start'?'step':'queueLabel',action==='add'?'task':'',true);
+}
+function editCurrent(){
+ const old=project.next_action;
+ const index=project.tasks_open.indexOf(old);
+ const input=node('textarea',{id:'editCurrent',rows:5,required:'',title:'Correct the current step. Enter saves and Escape cancels.', 'aria-describedby':'editHelp'});
+ input.value=old;
+ function save(){
+  if(busy)return;
+  const text=input.value.trim().replace(/\s+/g,' ');
+  if(!text){error('Enter a step or choose Cancel.');input.focus();return}
+  if(text===old){modal.close();return}
+  if(project.tasks_open.includes(text)){
+   error('Another open task already has that name. Choose a different name.');input.focus();return;
+  }
+  if(index>=0)change('task',{action:'edit',index,done:false,text},'Step updated.','step','',true);
+  else change('update',{set:{next_action:text}},'Step updated.','step','',true);
+ }
+ input.onkeydown=e=>{
+  if(e.isComposing||e.keyCode===229)return;
+  if(e.key==='Enter'||e.key==='Escape'){
+   e.preventDefault();
+   if(busy||e.repeat)return;
+   if(e.key==='Escape')modal.close();else save();
+  }
+ };
+ const f=form('Save changes','Save the correction without finishing this step',save,label('editCurrent','Current step'),input);
+ const help=hint('Enter to save · Escape to cancel');
+ help.id='editHelp';
+ f.append(help,row(f.lastChild,cancel()));
+ popup('Edit step',[f],input);
+}
+
+function setStep(){
+ const i=field('newStep','Set a different current step');i.required=true;
+ const linked=project.tasks_open.includes(project.next_action);
+ if(!linked)i.value=project.next_action;
+ const f=form('Save step','Set the step without checking off any task',()=>{
+  if(i.value.trim())change('update',{set:{next_action:i.value.trim()}},'Step saved.','step','',true);
+ },label('newStep','Current step'),i);
+ f.append(row(f.lastChild,cancel()));
+ popup('Set current step',[hint(linked?'The previous task stays in Up next. To choose a listed task, use Start now in Up next.':'This changes the current step only. Your checklist stays the same.'),f],i);
+}
+function leave(finish){
+ const p=project;
+ const save=()=>run(async()=>{
+  const fresh=await read(p.name);
+  if(fresh.waiting_on!==p.waiting_on||fresh.status!==p.status||fresh.next_action!==p.next_action){
+   remember();await load(true);error('The project changed. Review it before continuing.');return;
+  }
+  const set={status:finish?'done':'someday'};
+  if(!finish&&p.waiting_on)set.waiting_on='';
+  await post('update',{name:p.name,set,log:finish?'Project finished.':'Parked in Someday.'+(p.waiting_on?' Was waiting on '+p.waiting_on:'')});
+  await post('focus',{name:''});drafts.delete(p.name);await load(true);
+  tell(finish?'Project finished.':'Moved to Someday.');
+ });
+ const back=cancel();
+ popup(finish?'Finish this project?':'Move to Someday?',[
+  node('strong',{},p.name),hint(finish?'This closes the whole project. Open tasks stay unchecked.':p.waiting_on?'This clears Waiting and records the blocker in the log.':'You can pick it up again from Someday.'),
+  row(back,button(finish?'Yes, finish project':'Move to Someday',finish?'Close the whole project and return to the picker':'Move out of focus into Someday',save))
+ ],back);
+}
+function link(text){
+ const m=text.match(/^\[([^\]]+)\]\((https?:\/\/\S+)\)$/i);
+ const url=m?m[2]:text;
+ return /^https?:\/\/\S+$/i.test(url)?node('a',{href:url,target:'_blank',rel:'noopener noreferrer'},m?m[1]:text):text;
+}
+function undoTask(){
+ if(project?.undo)change('task',{action:'undo',undo_id:project.undo.id},'Task change undone.','step','',true);
+}
+function manageTasks(p){
+ const box=section('manage','Manage tasks','',hint('Edit or delete any task. Move queued tasks into the order you want to work on them. The current step stays in place.'));
+ for(const done of [false,true]){
+  const items=done?p.tasks_done:p.tasks_open;
+  const active=done||!p.next_action?-1:items.indexOf(p.next_action);
+  const order=items.map((_,i)=>i).filter(i=>i!==active);
+  if(!items.length)continue;
+  const ul=node('ul');
+  box.append(node('h3',{},done?'Finished':'Open'),ul);
+  const key=i=>'item'+Number(done)+'-'+i;
+  items.forEach((text,index)=>{
+   const rank=order.indexOf(index);
+   const line=node('li',{id:key(index),tabindex:'-1'},node('div',{},index===active?'Current step — '+text:text));
+   const controls=row();
+   function save(action,value='',focus=index){
+    change('task',{action,index,done,text:value},action==='edit'?'Task saved.':action==='delete'?'Task deleted.':'Task moved.',
+     action==='delete'?'manageLabel':key(focus),'',true);
+   }
+   function edit(){
+    const input=field('rename','Change the task text');input.value=text;input.required=true;
+    const f=form('Save task','Save this task name',()=>{if(input.value.trim())save('edit',input.value.trim())},label('rename','Task name'),input);
+    f.append(row(f.lastChild,cancel()));
+    popup('Edit task',[f],input);
+   }
+   function remove(){
+    const back=cancel();
+    popup('Delete this task?',[node('strong',{},text),hint(index===active?'The next open task becomes current.':'This removes the task from the checklist.'),
+     row(back,button('Delete task','Remove this checklist item',()=>save('delete')))],back);
+   }
+   function control(name,title,fn){
+    const b=button(name,title,fn,'plain');
+    b.setAttribute('aria-label',name+' — '+text);
+    controls.append(b);
+   }
+   control('Edit','Rename this checklist item',edit);
+   if(rank>0)control('Move up','Move one place earlier',()=>save('up','',order[rank-1]));
+   if(rank>=0&&rank<order.length-1)control('Move down','Move one place later',()=>save('down','',order[rank+1]));
+   control('Delete','Review removing this task',remove);
+   line.append(controls);ul.append(line);
+  });
+ }
+ return box;
+}
+let enabled=false;
+try{enabled=localStorage.getItem('pf-shortcuts')==='yes'}catch{}
+function shortcuts(){
+ const toggle=field('keys','Turn single-key shortcuts on or off','','checkbox');
+ toggle.checked=enabled;
+ toggle.onchange=()=>{
+  enabled=toggle.checked;
+  try{localStorage.setItem('pf-shortcuts',enabled?'yes':'no')}catch{tell('Preference applies to this tab only.')}
+ };
+ return section('shortcuts','Keyboard shortcuts','',node('label',{class:'row'},toggle,'Enable shortcuts'),
+  hint('Use these keys outside forms and dialogs. Press Escape to leave a text field.'),
+  list(['F — Finish current step','U — Undo last task change','L — Quick update','A — Add task','P — Switch project']));
+}
+document.addEventListener('keydown',e=>{
+ if(!enabled||busy||modal.open||!project||e.isComposing||e.repeat||e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return;
+ if(e.target.isContentEditable||e.target.closest('input,textarea,select,[role="textbox"]')){
+  if(e.key==='Escape'&&e.target.tagName==='INPUT')$('step').focus();
+  return;
+ }
+ const action=new Map([
+  ['f',()=>{if(project.next_action)task('complete','')}],['u',undoTask],
+  ['l',()=>$('log').focus()],['a',()=>{$('queue').open=true;$('task').focus()}],
+  ['p',()=>$('switch').click()]
+ ]).get(e.key.toLowerCase());
+ if(action){e.preventDefault();action()}
+});
+
+function render(){
+ const p=project,done=p.tasks_done,up=p.tasks_open.slice(),idx=up.indexOf(p.next_action);
+ if(idx>=0)up.splice(idx,1);
+ const meta=node('div',{class:'meta'},node('span',{class:'lane'},cap(p.lane)));
+ if(p.area)meta.append(node('span',{},cap(p.area)));
+ if(p.due)meta.append(node('span',{},'Due '+date(p.due)));
+ main.replaceChildren(meta,node('h1',{tabindex:'-1'},p.name));
+ if(p.waiting_on)main.append(node('div',{class:'wait row'},node('span',{},'Waiting on '+p.waiting_on),button('Clear waiting','Remove this blocker',()=>change('update',{set:{waiting_on:''},log:'No longer waiting.'},'Waiting cleared.','step'))));
+ const hero=node('section',{class:'hero','aria-labelledby':'step'},$('scene').content.cloneNode(true),node('div',{class:'kicker'},'Current step'),
+  node('h2',{id:'step',tabindex:'-1'},p.next_action?button(p.next_action,'Edit the current step',editCurrent,'stepText'):(up.length?'Choose a step':done.length?'All tasks finished':'What’s the first step?')));
+ const actions=row();
+ if(p.next_action)actions.append(button('Finish step','Check off this step and advance. The project stays open.',()=>task('complete',''),'primary'),button('Edit step','Correct this step without finishing it',editCurrent,'plain'),button('Switch step','Set a different step without finishing this one',setStep,'plain'));
+ else if(up.length)actions.append(button('Choose a task','Show available tasks',()=>{$('queue').open=true;$('queueLabel').focus()},'primary'));
+ else actions.append(button('Add a step','Enter a task to start it',()=>{$('queue').open=true;$('task').focus()},'primary'));
+ hero.append(actions);
+ const log=line('log','Quick update','What happened?','Save','Add a dated log entry. Enter also saves.',v=>change('update',{set:{},log:v},'Update saved.','log','log'));
+ log.className='quick';
+ const tasks=node('ul');
+ for(const x of up){
+  if(!x)continue;
+  const start=button('Start now','Make this the current step',()=>task('start',x));
+  const finish=button('Finish task','Check off only this task',()=>task('complete',x),'plain');
+  for(const b of [start,finish])b.setAttribute('aria-label',b.textContent+' — '+x);
+  tasks.append(node('li',{class:'row task'},node('span',{},x),start,finish));
+ }
+ const queue=section('queue','Up next',up.length+' queued',line('task','Add a task','What needs doing?','Add','Add a checklist task. Enter also adds it.',v=>task('add',v)),
+  tasks,(done.length||p.tasks_open.length)?manageTasks(p):'',done.length?section('completed','Finished tasks',String(done.length),list(done.slice().reverse())):'');
+ const history=section('history','Recent updates','',p.log.length?list(p.log.map(l=>l.replace(/^(Due set to ")(\d{4}-\d\d-\d\d)/,(_,s,d)=>s+date(d)))):hint('Your first update will appear here.'));
+ const details=section('about','Project details','',p.intro&&!p.intro.startsWith('One or two lines:')?node('p',{},p.intro):'',
+  line('due','Due date','','Save date','Set the date or clear the field and save to remove it',v=>change('update',{set:{due:v},log:v?'Due '+date(v)+'.':'Due date cleared.'},'Date saved.','due','due'),'date'),
+  p.waiting_on?'':line('waiting','Waiting on','Who or what?','Set waiting','Move this project to Waiting',v=>change('update',{set:{waiting_on:v}},'Waiting saved.','step','waiting')),
+  p.links.length?node('div',{},node('h3',{},'Links'),list(p.links.map(link))):'');
+ const undo=p.undo?node('div',{class:'undo row'},node('span',{},'Last '+p.undo.label+' — '+p.undo.text),
+   button('Undo','Restore the previous task and current step before another task change or server restart',undoTask,'plain')):'';
+ main.append(hero,undo,log,queue,history,details,section('actions','Project actions','',row(
+  button('Move to Someday','Review moving this project out of focus',()=>leave(false)),
+  button('Finish project','Review closing the whole project',()=>leave(true))
+ )),shortcuts());
+}
+if(location.protocol==='file:'){
+ main.replaceChildren(hint('Start Project Focus and open this page through the local Python server.'));
+ $('new').disabled=$('switch').disabled=true;
+}else run(()=>load());
+</script>
+</body>
+</html>

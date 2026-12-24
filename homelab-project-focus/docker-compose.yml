@@ -1,0 +1,18 @@
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: homelab-project-focus_web_1
+      APP_PORT: 8765
+
+  web:
+    image: ghcr.io/sandro-homelab/project-focus:1.0.0
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    environment:
+      TZ: America/Los_Angeles
+      NOTE_AUTHOR: sandro
+      # Umbrel's login sits in front of this app, so any device name is accepted.
+      ALLOWED_HOSTS: "*"
