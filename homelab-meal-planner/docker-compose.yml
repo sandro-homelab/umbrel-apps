@@ -7,10 +7,13 @@ services:
       APP_PORT: 5002
 
   web:
-    image: ghcr.io/sandro-homelab/meal-planner:1.0.0@sha256:ca92a19c42e603d9c90e131ce2a3696d56914af1d86be60399272beefaf7ef11
+    image: ghcr.io/sandro-homelab/meal-planner:1.1.0@sha256:e5c62bbedd611edd39f748fe76e2ca5665901af1ff692a7cb0a6751a82a6e75f
     user: "1000:1000"
     init: true
     restart: on-failure
+    volumes:
+      # The current week lives here, so every device sees the same plan.
+      - ${APP_DATA_DIR}/data:/data
     environment:
       TZ: America/Los_Angeles
       # Umbrel's login sits in front of this app, so any device name is accepted.

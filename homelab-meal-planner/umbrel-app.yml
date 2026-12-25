@@ -12,14 +12,14 @@ folderAccess:
         readOnly: false
 category: files
 name: Meal Planner
-version: "1.0.0"
+version: "1.1.0"
 tagline: Plan a week of meals from your Obsidian recipes
 description: >-
   Plans a week of meals from recipe notes in an Obsidian vault, with shopping and prep lists, printable recipe cards and a food log.
 
 
   After installing, open the app's settings and choose your vault folder.
-releaseNotes: ""
+releaseNotes: "Your weekly plan is now stored on the Umbrel, so your phone and computer show the same week."
 developer: sandro-homelab
 website: https://github.com/sandro-homelab/umbrel-apps
 dependencies: []
