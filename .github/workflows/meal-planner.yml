@@ -8,7 +8,7 @@ permissions:
   contents: read
   packages: write
 env:
-  VERSION: "1.0.0"
+  VERSION: "1.1.0"
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -22,11 +22,11 @@ jobs:
       - name: Test
         run: |
           O="/tmp/vault/wiki/Food and Cooking/Recipes/Originals"
-          mkdir -p "$O" /tmp/vault/_System out
+          mkdir -p "$O" /tmp/vault/_System /tmp/mpdata out
           touch /tmp/vault/_System/changelog.md
           printf -- '---\ntype: recipe\nmain_ingredient: beef\n---\n# Test\n\nServes 2\n\n## Ingredients\n\n- 1 1/3 pounds ground beef\n- 2 hamburger buns\n- ½ cup cheddar cheese\n- ⅓ cup mayonnaise\n- ⅛ teaspoon cayenne\n\n## Instructions\n\n1. Season the beef and shape it into two patties.\n2. Cook until browned on both sides and serve on the buns.\n' > "$O/Jalapeño Test Burgers.md"
-          sudo chown -R 1000:1000 /tmp/vault
-          docker run -d --init --user 1000:1000 --name mptest -e TZ=America/Los_Angeles -e ALLOWED_HOSTS='*' -v /tmp/vault:/vault -p 5002:5002 "$IMAGE"
+          sudo chown -R 1000:1000 /tmp/vault /tmp/mpdata
+          docker run -d --init --user 1000:1000 --name mptest -e TZ=America/Los_Angeles -e ALLOWED_HOSTS='*' -v /tmp/vault:/vault -v /tmp/mpdata:/data -p 5002:5002 "$IMAGE"
           sleep 4
           python3 tests/meal_planner.py || { docker logs mptest; exit 1; }
           docker exec mptest python3 -c "import time; assert time.localtime().tm_zone in ('PST','PDT')"

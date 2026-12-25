@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Meal Planner: a local page that plans a week of meals from the Obsidian recipe notes. Umbrel edition: run it only behind a proxy that requires a login."""
-import json, os, sys, datetime, threading
+import json, os, sys, datetime, threading, uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 from recipes import *
@@ -19,13 +19,30 @@ SETUP_PAGE = """<!doctype html><meta charset="utf-8"><meta name="viewport" conte
 <h1>Connect your vault</h1><p>In umbrelOS, open this app's settings and choose your vault folder under folder access.
 It must contain <code>wiki/Food and Cooking/Recipes/Originals</code>. Then reload this page.</p>"""
 HERE = os.path.dirname(os.path.abspath(__file__))
+WEEK = os.path.join(os.environ.get("MEAL_PLANNER_DATA", "/data"), "week.json")  # the current week, shared by every device
+
+def read_week():
+    try:
+        with open(WEEK, encoding="utf-8") as f: return json.load(f)
+    except FileNotFoundError: return {"rev": "", "plan": None}
+
+def save_week(b):
+    """Save only if the sender had the latest week; otherwise hand back the latest so the page can merge."""
+    pl = b.get("plan")
+    if not isinstance(pl, dict) or not isinstance(pl.get("days"), list) or len(pl["days"]) != 7: raise ValueError("That isn't a weekly plan.")
+    datetime.date.fromisoformat(str(pl.get("start")))
+    cur = read_week()
+    if cur["plan"] is not None and b.get("rev") != cur["rev"]: return dict(cur, conflict=True)
+    new = {"rev": uuid.uuid4().hex, "plan": pl}
+    safe_write(WEEK, json.dumps(new, ensure_ascii=False))
+    return {"rev": new["rev"]}
 
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def _send(self, code, body, ctype="application/json", extra=None):
         if isinstance(body, (dict, list)): body = json.dumps(body).encode()
         elif isinstance(body, str): body = body.encode()
-        self.send_response(code); self.send_header("Content-Type", ctype); self.send_header("Content-Length", str(len(body)))
+        self.send_response(code); self.send_header("Content-Type", ctype); self.send_header("Content-Length", str(len(body))); self.send_header("Cache-Control", "no-store")
         for k, v in (extra or {}).items(): self.send_header(k, v)
         self.end_headers(); self.wfile.write(body)
     def _local_ok(self):
@@ -60,6 +77,7 @@ class H(BaseHTTPRequestHandler):
                 "note": (f"Scaled from {c['yield'] or str(base) + ' portions'} to {sv}" if abs(f - 1) > .01 else (c["yield"] or "")),
                 "ingredients": [{"g": g, "line": planner.scale_line(line, f)} for g, line in c["ingredients"]],
                 "steps": c["steps"], "tip": c["tip"], "rows": c["rows"], "nserv": c["nserv"], "per100": c.get("per100"), "has_plan_version": bool(r.get("plan_version")), "version": "plan" if c is not r["content"] else "original"})
+        if p == "/api/plan": return self._send(200, read_week())
         if p == "/api/week":
             d = datetime.date.today(); d += datetime.timedelta(days=(7 - d.weekday()) % 7 or 7)
             return self._send(200, {"nextMonday": d.isoformat()})
@@ -76,6 +94,7 @@ class H(BaseHTTPRequestHandler):
             n = int(self.headers.get("Content-Length") or 0)
             if n > MAX_BODY: self.close_connection = True; return self._send(413, {"error": "That file is too large."})
             b = json.loads(self.rfile.read(n) or b"{}")
+            if p == "/api/plan": return self._send(200, save_week(b))
             if p == "/api/favorite":
                 r = load_recipes().get(b["name"]); 
                 if not r: return self._send(404, {"error": "unknown recipe"})

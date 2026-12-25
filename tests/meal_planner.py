@@ -1,5 +1,5 @@
 """Container test: made-up recipe and label only. Run on the host against 127.0.0.1:5002."""
-import base64, json, subprocess, sys, urllib.request as u
+import base64, json, subprocess, time, urllib.request as u
 def call(p, b=None, raw=False):
     r = u.Request("http://127.0.0.1:5002" + p, data=None if b is None else json.dumps(b).encode(), headers={"Content-Type": "application/json", "X-Meal-Planner": "1"})
     d = u.urlopen(r, timeout=120).read()
@@ -26,4 +26,10 @@ miss = {k: (res["nutrients"][k], v) for k, v in want.items() if res["nutrients"]
 assert not miss and res["serving_g"] == 55, (miss, res["serving_g"])
 call("/api/favorite", {"name": name, "favorite": True})
 assert call("/api/recipes")[0]["favorite"]
+plan = {"start": "2027-01-04", "days": [{} for _ in range(7)]}
+assert call("/api/plan")["plan"] is None
+first = call("/api/plan", {"rev": "", "plan": plan})
+subprocess.run(["docker", "restart", "mptest"], check=True); time.sleep(4)
+assert call("/api/plan") == {"rev": first["rev"], "plan": plan}, "week must survive a restart"
+assert call("/api/plan", {"rev": "stale", "plan": plan})["conflict"]
 print("container test passed")

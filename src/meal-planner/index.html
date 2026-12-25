@@ -390,14 +390,57 @@ let RECS=[], SET={}, S=null, TAB='plan', SEL=new Set(), PICK=null, RFILTER='all'
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ic=(n,c='')=>`<svg class="i ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const byName=n=>RECS.find(r=>r.name===n);
-async function api(p,body){const r=await fetch(p,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json','X-Meal-Planner':'1'},body:JSON.stringify(body)});if(!r.ok){let e;try{e=(await r.json()).error}catch{e=r.status}throw new Error(e)}return r.headers.get('content-type').includes('json')?r.json():r.blob()}
+let BUSY=0;
+async function api(p,body){if(body===undefined)return call(p);BUSY++;try{return await call(p,body)}finally{setTimeout(()=>BUSY--,0)}}
+async function call(p,body){const r=await fetch(p,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json','X-Meal-Planner':'1'},body:JSON.stringify(body)});if(!r.ok){let e;try{e=(await r.json()).error}catch{e=r.status}throw new Error(e)}return r.headers.get('content-type').includes('json')?r.json():r.blob()}
 let ASKR='';let tt;function toast(t){const m=$('#toast');m.textContent=t;m.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>m.classList.remove('on'),2800)}
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const dateOf=(i)=>{const d=new Date(S.start+'T12:00:00');d.setDate(d.getDate()+i);return d};
 const fmt=(d,o)=>d.toLocaleDateString('en-US',o);
 function ppl(i){const p=S.days[i].people;return p===1||p===2?p:S.servings}
 function blankPlan(start){return{start,servings:2,excludes:[],leftoversOn:null,leftovers:[],have:[],got:[],storeOverrides:{},days:DN.map((_,i)=>({b:false,l:false,d:true,premade:false,premadeChoice:'',side:'',slots:{}}))}}
-const persist=()=>localStorage.setItem('mealplan2',JSON.stringify(S));
+/* ---------- Shared week ----------
+   The Umbrel holds the week. Each device keeps a copy, so ticking items still works when the connection drops. */
+let SY={rev:'',base:null,dirty:false}, pushing=false, offline=false;
+const copy=o=>JSON.parse(JSON.stringify(o));
+const canon=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(x=>[x,v[x]])):v);
+const eq=(a,b)=>canon(a)===canon(b);
+const stash=()=>localStorage.setItem('mealplan3',JSON.stringify({plan:S,...SY}));
+const persist=()=>{SY.dirty=true;stash();push()};
+function merge(base,mine,theirs){
+  if(!base)return copy(theirs);
+  if(mine.start!==base.start)return copy(mine);
+  if(theirs.start!==base.start)return copy(theirs);
+  const out=copy(theirs);
+  for(const k of new Set([...Object.keys(mine),...Object.keys(base)])){
+    const b=base[k],m=mine[k],t=theirs[k];
+    if(k==='days')out.days=t.map((d,i)=>copy(eq(m[i],b[i])?d:m[i]));
+    else if(k==='got'||k==='have'||k==='excludes'){const B=b||[],M=m||[],T=t||[];out[k]=[...new Set([...T.filter(x=>M.includes(x)||!B.includes(x)),...M.filter(x=>!B.includes(x))])]}
+    else if(k==='storeOverrides'){out[k]={...t};for(const x in m||{})if(m[x]!==(b||{})[x])out[k][x]=m[x]}
+    else if(!eq(m,b)){if(m===undefined)delete out[k];else out[k]=copy(m)}
+  }
+  return out}
+function showWeek(){const f={plan:renderPlan,shop:renderShop,prep:renderPrep}[TAB];if(f&&!document.querySelector('dialog[open]')){const y=scrollY;Promise.resolve(f()).then(()=>scrollTo(0,y))}}
+function lost(){if(!offline)toast('Can’t reach your Umbrel. Changes are kept on this device and will sync later.');offline=true}
+async function push(){
+  if(pushing||!SY.dirty)return;pushing=true;let changed=false;
+  try{while(SY.dirty){
+    const sent=copy(S);SY.dirty=false;let r;
+    try{r=await call('/api/plan',{rev:SY.rev,plan:sent})}catch(e){SY.dirty=true;stash();lost();break}
+    offline=false;
+    if(r.conflict){while(BUSY)await new Promise(z=>setTimeout(z,50));S=merge(SY.base,S,r.plan);SY={rev:r.rev,base:r.plan,dirty:true};changed=true}
+    else{SY.rev=r.rev;SY.base=sent}
+    stash()}
+  }finally{pushing=false}
+  if(changed)showWeek()}
+function idle(){const a=document.activeElement;return !BUSY&&!pushing&&!SY.dirty&&!document.querySelector('dialog[open]')&&!(a&&a.value&&a.matches('textarea,input[type=text],input[type=search],input[type=number]'))}
+async function pull(){
+  if(!S||document.hidden)return;if(SY.dirty)return push();if(!idle())return;
+  let r;try{r=await call('/api/plan')}catch(e){return lost()}
+  offline=false;if(!idle()||r.rev===SY.rev)return;
+  if(!r.plan){SY.rev='';return persist()}
+  S=copy(r.plan);SY={rev:r.rev,base:r.plan,dirty:false};stash();showWeek()}
+setInterval(pull,10000);document.addEventListener('visibilitychange',pull);addEventListener('online',pull);
 async function fixSides(){S=await api('/api/sides',S);persist()}
 
 /* ---------- Plan ---------- */
@@ -757,9 +800,12 @@ $('#foodDlg').addEventListener('click',e=>{if(e.target===e.currentTarget)e.curre
 /* ---------- Boot ---------- */
 (async()=>{
   try{[RECS,SET]=await Promise.all([api('/api/recipes'),api('/api/settings')]);const wk=await api('/api/week');
-    try{S=JSON.parse(localStorage.getItem('mealplan2'))}catch{}
-    if(!S||!S.days||S.days.length!==7){S=blankPlan(wk.nextMonday)}
-    S.got??=[];setTab('plan')}
+    const srv=await call('/api/plan'),ok=p=>p&&p.days&&p.days.length===7,load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
+    const loc=load('mealplan3');
+    if(loc&&loc.dirty&&ok(loc.plan)){S=loc.plan;SY={rev:loc.rev,base:loc.base,dirty:true}}   /* changes made while disconnected */
+    else if(ok(srv.plan)){S=copy(srv.plan);SY={rev:srv.rev,base:srv.plan,dirty:false}}
+    else{const old=(loc||{}).plan||load('mealplan2');S=ok(old)?old:blankPlan(wk.nextMonday);SY.dirty=true}
+    S.got??=[];stash();setTab('plan');push()}
   catch(e){$('#view-plan').innerHTML=`<div class="empty"><h2>Can’t reach the Meal Planner server</h2><p>Check that Meal Planner is running on your Umbrel, then reload this page.</p></div>`}
 })();
 </script>
