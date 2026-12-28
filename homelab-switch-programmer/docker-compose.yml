@@ -7,7 +7,7 @@ services:
       APP_PORT: 8765
 
   web:
-    image: ghcr.io/sandro-homelab/switch-programmer:1.0.0@sha256:9a5c7f358a822a79b52dc18c0cd06a659ee4f4ea421ecc6989c06973075e3d29
+    image: ghcr.io/sandro-homelab/switch-programmer:1.0.1@sha256:513d3aa40df4e5b2fcab8cdd543645cc4ebff8b3c1515aa660f030785f19a017
     user: "1000:1000"
     init: true
     restart: on-failure
