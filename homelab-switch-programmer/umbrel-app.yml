@@ -18,7 +18,7 @@ dependencies: []
 repo: https://github.com/sandro-homelab/umbrel-apps
 support: https://github.com/sandro-homelab/umbrel-apps/issues
 port: 8768
-icon: https://raw.githubusercontent.com/sandro-homelab/umbrel-apps/main/homelab-switch-programmer/icon.svg
+icon: https://raw.githubusercontent.com/sandro-homelab/umbrel-apps/main/homelab-switch-programmer/icon-v2.svg
 gallery: []
 path: ""
 defaultUsername: ""
