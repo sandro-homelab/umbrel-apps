@@ -1,0 +1,19 @@
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: homelab-switch-programmer_web_1
+      APP_PORT: 8765
+
+  web:
+    image: ghcr.io/sandro-homelab/switch-programmer:0.0.0@sha256:0000000000000000000000000000000000000000000000000000000000000000
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    environment:
+      TZ: America/Los_Angeles
+      # Umbrel's login sits in front of this app, so any device name is accepted.
+      ALLOWED_HOSTS: "*"
+    volumes:
+      - ${APP_DATA_DIR}/data:/data

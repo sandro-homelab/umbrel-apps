@@ -1,0 +1,27 @@
+manifestVersion: 2.0
+id: homelab-switch-programmer
+storage:
+  dataRoot: data
+category: automation
+name: Switch Programmer
+version: "0.0.0"
+tagline: Program your Home Assistant remotes and switches
+description: >-
+  Shows the health of each remote and switch in Home Assistant and lets you set what its buttons do.
+
+
+  After installing, open the app and enter your Home Assistant address and a long-lived access token.
+releaseNotes: ""
+developer: sandro-homelab
+website: https://github.com/sandro-homelab/umbrel-apps
+dependencies: []
+repo: https://github.com/sandro-homelab/umbrel-apps
+support: https://github.com/sandro-homelab/umbrel-apps/issues
+port: 8768
+icon: https://raw.githubusercontent.com/sandro-homelab/umbrel-apps/main/homelab-switch-programmer/icon.svg
+gallery: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: sandro-homelab
+submission: https://github.com/sandro-homelab/umbrel-apps

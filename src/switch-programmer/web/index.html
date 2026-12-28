@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Switch Programmer</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>Switch Programmer</h1>
+      <p class="sub">Your remotes and switches in Home Assistant</p>
+    </div>
+    <div class="top-right">
+      <span class="badge badge-ro" title="Nothing on this page can change Home Assistant yet. Saving comes in the next step.">Read-only</span>
+      <button id="refresh" type="button">Refresh</button>
+    </div>
+  </header>
+
+  <main>
+    <p id="status" class="status" role="status">Loading…</p>
+    <section id="summary" class="summary" aria-label="Summary"></section>
+    <section id="cards" class="cards" aria-label="Switches"></section>
+    <section id="orphans" aria-label="Automations that can't be read"></section>
+    <section id="connection" aria-label="Home Assistant connection"></section>
+    <section id="settings" aria-label="Alert settings"></section>
+    <section id="editor" aria-label="Button editor" hidden></section>
+  </main>
+
+  <footer>
+    <p>Steps 4b and 6 of the plan: design, preview and (when turned on) save button settings, and keep a health log of each switch.</p>
+  </footer>
+  <script src="/app.js"></script>
+  <script src="/connect.js"></script>
+  <script src="/editor.js"></script>
+</body>
+</html>

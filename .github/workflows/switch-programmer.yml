@@ -1,0 +1,33 @@
+name: Build Switch Programmer
+on:
+  push:
+    branches: [main]
+    paths: ["src/switch-programmer/**", ".github/workflows/switch-programmer.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+env:
+  VERSION: "1.0.0"
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/switch-programmer:$VERSION"
+          echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
+          docker build -t "$IMAGE" src/switch-programmer
+      - name: Test
+        run: |
+          mkdir -p /tmp/spdata && sudo chown 1000:1000 /tmp/spdata
+          docker run -d --name sptest -e ALLOWED_HOSTS='*' -v /tmp/spdata:/data -p 8765:8765 "$IMAGE"
+          sleep 3
+          curl -fsS http://127.0.0.1:8765/api/connection | grep '"has_token": false'
+          curl -fsS http://127.0.0.1:8765/ | grep connect.js
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:8765/api/connect -d '{}')" = 403
+      - name: Push
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker push "$IMAGE"
